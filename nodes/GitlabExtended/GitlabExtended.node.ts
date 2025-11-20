@@ -787,7 +787,7 @@ export class GitlabExtended implements INodeType {
 						operation: ['getChanges'],
 					},
 				},
-				description: 'Comma-separated list of file extensions to exclude (e.g. ".json,.md"). If set, changes with matching extensions will be ignored.',
+				description: 'Comma-separated list of file extensions to exclude (e.g. ".xml,.md"). If set, changes with matching extensions will be ignored.',
 				default: '',
 			},
 			{
@@ -813,7 +813,7 @@ export class GitlabExtended implements INodeType {
 						operation: ['getDiscussions'],
 					},
 				},
-				description: 'Filter discussions where any note body contains this string.',
+				description: 'Filter discussions where any note body contains this string',
 				default: '',
 			},
 			{
