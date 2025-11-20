@@ -310,9 +310,91 @@ export async function handleMergeRequest(
 		});
 	}
 
-	const response = returnAll
+	let response = returnAll
 		? await gitlabApiRequestAllItems.call(this, requestMethod, endpoint, body, qs, itemIndex)
 		: await gitlabApiRequest.call(this, requestMethod, endpoint, body, qs, {}, itemIndex);
+
+	// Filter changes by file extension if requested (for getChanges operation)
+	if (operation === 'getChanges') {
+		const filterFileExtension = this.getNodeParameter('filterFileExtension', itemIndex, '') as string;
+		const excludeFileExtension = this.getNodeParameter(
+			'excludeFileExtension',
+			itemIndex,
+			'',
+		) as string;
+		const filterPaths = this.getNodeParameter('filterPaths', itemIndex, '') as string;
+
+		if (filterFileExtension || excludeFileExtension || filterPaths) {
+			const responseData = response as IDataObject;
+			if (responseData.changes && Array.isArray(responseData.changes)) {
+				let filteredChanges = responseData.changes;
+
+				// Apply include filter (filterFileExtension)
+				if (filterFileExtension) {
+					const includeExtensions = filterFileExtension
+						.split(',')
+						.map((ext) => ext.trim().toLowerCase())
+						.filter((ext) => ext.length > 0);
+
+					if (includeExtensions.length > 0) {
+						filteredChanges = filteredChanges.filter((change: IDataObject) => {
+							const path = ((change.new_path || change.old_path) as string) || '';
+							return includeExtensions.some((ext) => path.toLowerCase().endsWith(ext));
+						});
+					}
+				}
+
+				// Apply path filter (filterPaths)
+				if (filterPaths) {
+					const includePaths = filterPaths
+						.split(',')
+						.map((p) => p.trim())
+						.filter((p) => p.length > 0);
+
+					if (includePaths.length > 0) {
+						filteredChanges = filteredChanges.filter((change: IDataObject) => {
+							const path = ((change.new_path || change.old_path) as string) || '';
+							return includePaths.some((includePath) => path.includes(includePath));
+						});
+					}
+				}
+
+				// Apply exclude filter (excludeFileExtension)
+				if (excludeFileExtension) {
+					const excludeExtensions = excludeFileExtension
+						.split(',')
+						.map((ext) => ext.trim().toLowerCase())
+						.filter((ext) => ext.length > 0);
+
+					if (excludeExtensions.length > 0) {
+						filteredChanges = filteredChanges.filter((change: IDataObject) => {
+							const path = ((change.new_path || change.old_path) as string) || '';
+							return !excludeExtensions.some((ext) => path.toLowerCase().endsWith(ext));
+						});
+					}
+				}
+
+				responseData.changes = filteredChanges;
+				response = responseData;
+			}
+		}
+	}
+
+	// Filter discussions by fingerprint if requested (for getDiscussions operation)
+	if (operation === 'getDiscussions') {
+		const filterFingerprint = this.getNodeParameter('filterFingerprint', itemIndex, '') as string;
+
+		if (filterFingerprint && Array.isArray(response)) {
+			response = response.filter((discussion: IDataObject) => {
+				const notes = discussion.notes as IDataObject[];
+				if (!notes || !Array.isArray(notes)) return false;
+				return notes.some((note: IDataObject) => {
+					const body = (note.body as string) || '';
+					return body.includes(filterFingerprint);
+				});
+			});
+		}
+	}
 
 	return this.helpers.constructExecutionMetaData(
 		this.helpers.returnJsonArray(response as IDataObject),

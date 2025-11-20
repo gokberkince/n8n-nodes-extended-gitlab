@@ -765,6 +765,58 @@ export class GitlabExtended implements INodeType {
 				default: false,
 			},
 			{
+				displayName: 'Filter File Extension',
+				name: 'filterFileExtension',
+				type: 'string',
+				displayOptions: {
+					show: {
+						resource: ['mergeRequest'],
+						operation: ['getChanges'],
+					},
+				},
+				description: 'Comma-separated list of file extensions to include (e.g. ".swift,.js"). If set, only changes with matching extensions will be returned.',
+				default: '',
+			},
+			{
+				displayName: 'Exclude File Extension',
+				name: 'excludeFileExtension',
+				type: 'string',
+				displayOptions: {
+					show: {
+						resource: ['mergeRequest'],
+						operation: ['getChanges'],
+					},
+				},
+				description: 'Comma-separated list of file extensions to exclude (e.g. ".json,.md"). If set, changes with matching extensions will be ignored.',
+				default: '',
+			},
+			{
+				displayName: 'Filter Paths',
+				name: 'filterPaths',
+				type: 'string',
+				displayOptions: {
+					show: {
+						resource: ['mergeRequest'],
+						operation: ['getChanges'],
+					},
+				},
+				description: 'Comma-separated list of paths to include (e.g. "UITestBaseKit,UITests"). If set, only changes with matching paths will be returned.',
+				default: '',
+			},
+			{
+				displayName: 'Filter by Fingerprint',
+				name: 'filterFingerprint',
+				type: 'string',
+				displayOptions: {
+					show: {
+						resource: ['mergeRequest'],
+						operation: ['getDiscussions'],
+					},
+				},
+				description: 'Filter discussions where any note body contains this string.',
+				default: '',
+			},
+			{
 				displayName: 'Labels',
 				name: 'labels',
 				type: 'string',
